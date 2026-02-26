@@ -22,6 +22,10 @@ const RootStack = createNativeStackNavigator({
       screen: MentorMatchScreen,
       options: ({ navigation }) => ({
         presentation: 'fullScreenModal',
+        headerStyle: {
+          backgroundColor: 'white',
+          borderBottomWidth: 0,
+        },
         headerRight: () => (
           <HeaderButton onPress={navigation.goBack}>
             <Text>Close</Text>

@@ -39,27 +39,18 @@ export function MatchingAnimation() {
     const progress = useSharedValue(0.25); // Start at 25%
     const pillIndex = useSharedValue(0);
 
-    const checkCompletion = () => {
-        // Navigation will happen when carousel finishes, 
-        // ensuring it lasts long enough.
+    const onCompletion = () => {
         navigation.navigate("MentorMatchScreen");
     };
 
     const startProgressBar = () => {
-        progress.value = 0.25;
-
-        // Total carousel time is approx 7.5s (6 stays + 5 transitions)
-        // We divide the remaining 75% progress into chunks
-        // Steps: 25% (start) -> pause 1.5s -> 40% (0.8s) -> pause 2s -> 86% (1.5s) -> pause 1s -> 100% (0.7s)
+        progress.value = 0;
 
         progress.value = withSequence(
-            withDelay(1500, withTiming(0.40, { duration: 800 })),
+            withDelay(1000, withTiming(0.1, { duration: 600 })),
+            withDelay(1500, withTiming(0.40, { duration: 600 })),
             withDelay(2000, withTiming(0.86, { duration: 1500 })),
-            withDelay(1000, withTiming(1.0, { duration: 700 }, (finished) => {
-                if (finished) {
-                    runOnJS(checkCompletion)();
-                }
-            }))
+            withDelay(1000, withTiming(1.0, { duration: 700 }))
         );
     };
 
@@ -70,8 +61,11 @@ export function MatchingAnimation() {
             sequence.push(withDelay(PILL_STAY_DURATION, withTiming(i, { duration: PILL_TRANSITION_DURATION })));
         }
 
-        // Add final stay for the last pill
-        sequence.push(withDelay(PILL_STAY_DURATION, withTiming(ATTRIBUTES.length - 1, { duration: 0 })));
+        sequence.push(withDelay(PILL_STAY_DURATION, withTiming(ATTRIBUTES.length - 1, { duration: 0 }, (finished) => {
+            if (finished) {
+                runOnJS(onCompletion)();
+            }
+        })));
 
         pillIndex.value = withSequence(...sequence as any);
     };
